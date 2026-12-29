@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem@2025.1.14", "/home/dev/projects"]
+    }
+  },
+  "projects": {
+    "/home/dev/projects": {
+      "mcpServers": {
+        "filesystem": {
+          "command": "npx",
+          "args": ["-y", "@modelcontextprotocol/server-filesystem@2025.1.14", "/home/dev/projects"]
+        }
+      }
+    }
+  }
+}

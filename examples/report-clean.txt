@@ -1,0 +1,8 @@
+mcp-config-audit v0.1.0
+Scanned 1 config file(s), 4 server definition(s).
+  - examples/clean.mcp.json (4 server(s))
+
+No findings.
+
+Summary: 0 HIGH · 0 MEDIUM · 0 LOW (0 finding(s))
+Result: PASS (--fail-on HIGH)

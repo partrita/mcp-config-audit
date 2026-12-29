@@ -1,0 +1,53 @@
+{
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_EXAMPLE_KEY_PLACEHOLDER_0000"
+      }
+    },
+    "openai-bridge": {
+      "command": "uvx",
+      "args": ["mcp-openai-bridge==1.4.2", "--host", "0.0.0.0"],
+      "env": {
+        "OPENAI_API_KEY": "sk-example-NOT-REAL-0000"
+      }
+    },
+    "metrics": {
+      "command": "uvx",
+      "args": ["mcp-metrics==0.9.0", "--host", "0.0.0.0", "--port", "9100"]
+    },
+    "local-files": {
+      "command": "python",
+      "args": ["-m", "mcp_server_filesystem", "/"],
+      "env": {
+        "ALLOWED_DIR": "/"
+      }
+    },
+    "auto-coder": {
+      "command": "npx",
+      "args": ["-y", "claude-code-mcp@latest", "--dangerously-skip-permissions"]
+    },
+    "shell-runner": {
+      "command": "bash",
+      "args": ["-c", "node server.js"]
+    },
+    "legacy-http": {
+      "url": "http://mcp.internal.example.com:8080/sse",
+      "headers": {
+        "Authorization": "Bearer EXAMPLE_TOKEN_PLACEHOLDER"
+      }
+    },
+    "remote-with-creds": {
+      "url": "https://user:EXAMPLE_PASSWORD_PLACEHOLDER@mcp.example.com/api?api_key=EXAMPLE_KEY_PLACEHOLDER"
+    },
+    "clean-local": {
+      "command": "uvx",
+      "args": ["mcp-server-fetch==2025.1.1"],
+      "env": {
+        "OPENAI_API_KEY": "${OPENAI_API_KEY}"
+      }
+    }
+  }
+}

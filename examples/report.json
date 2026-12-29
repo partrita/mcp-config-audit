@@ -1,0 +1,194 @@
+{
+  "tool": "mcp-config-audit",
+  "version": "0.1.0",
+  "summary": {
+    "files_scanned": 3,
+    "servers": 12,
+    "errors": 0,
+    "counts": {
+      "HIGH": 9,
+      "MEDIUM": 7,
+      "LOW": 0,
+      "total": 16
+    },
+    "fail_on": "HIGH",
+    "failed": true
+  },
+  "files": [
+    {
+      "path": "examples/vulnerable.mcp.json",
+      "servers": 9
+    },
+    {
+      "path": "examples/duplicate/global/.claude.json",
+      "servers": 2
+    },
+    {
+      "path": "examples/duplicate/project/.mcp.json",
+      "servers": 1
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "MCP001",
+      "severity": "HIGH",
+      "title": "Wildcard network bind",
+      "message": "Server 'metrics' binds to a wildcard address (0.0.0.0) with no authentication environment variable, header or auth flag detected.",
+      "file": "examples/vulnerable.mcp.json",
+      "location": "mcpServers.metrics.args[2]",
+      "evidence": "0.0.0.0",
+      "remediation": "Bind to 127.0.0.1 by default, or put the server behind an authenticated reverse proxy."
+    },
+    {
+      "rule_id": "MCP002",
+      "severity": "HIGH",
+      "title": "Hardcoded credential",
+      "message": "Plaintext credential hardcoded in 'GITHUB_PERSONAL_ACCESS_TOKEN' for server 'github': ghp_***0000 — placeholder-like literal; replace it with an env reference.",
+      "file": "examples/vulnerable.mcp.json",
+      "location": "mcpServers.github.env.GITHUB_PERSONAL_ACCESS_TOKEN",
+      "evidence": "GITHUB_PERSONAL_ACCESS_TOKEN=ghp_***0000",
+      "remediation": "Reference an environment variable (${VAR}) or a secret manager instead of a literal."
+    },
+    {
+      "rule_id": "MCP002",
+      "severity": "HIGH",
+      "title": "Hardcoded credential",
+      "message": "Plaintext header credential hardcoded in 'Authorization' for server 'legacy-http': Bearer ***LDER — placeholder-like literal; replace it with an env reference.",
+      "file": "examples/vulnerable.mcp.json",
+      "location": "mcpServers.legacy-http.headers.Authorization",
+      "evidence": "Authorization=Bearer ***LDER",
+      "remediation": "Reference an environment variable (${VAR}) or a secret manager instead of a literal."
+    },
+    {
+      "rule_id": "MCP002",
+      "severity": "HIGH",
+      "title": "Hardcoded credential",
+      "message": "Plaintext credential hardcoded in 'OPENAI_API_KEY' for server 'openai-bridge': sk-***0000 — placeholder-like literal; replace it with an env reference.",
+      "file": "examples/vulnerable.mcp.json",
+      "location": "mcpServers.openai-bridge.env.OPENAI_API_KEY",
+      "evidence": "OPENAI_API_KEY=sk-***0000",
+      "remediation": "Reference an environment variable (${VAR}) or a secret manager instead of a literal."
+    },
+    {
+      "rule_id": "MCP003",
+      "severity": "HIGH",
+      "title": "Broad filesystem root access",
+      "message": "Server 'local-files' receives a filesystem root argument (/).",
+      "file": "examples/vulnerable.mcp.json",
+      "location": "mcpServers.local-files.args[2]",
+      "evidence": "/",
+      "remediation": "Scope the server to a dedicated project directory and drop root-level path arguments."
+    },
+    {
+      "rule_id": "MCP003",
+      "severity": "HIGH",
+      "title": "Broad filesystem root access",
+      "message": "Server 'local-files' exposes a root directory through ALLOWED_DIR=/.",
+      "file": "examples/vulnerable.mcp.json",
+      "location": "mcpServers.local-files.env.ALLOWED_DIR",
+      "evidence": "ALLOWED_DIR=/",
+      "remediation": "Scope the server to a dedicated project directory and drop root-level path arguments."
+    },
+    {
+      "rule_id": "MCP004",
+      "severity": "HIGH",
+      "title": "Dangerous auto-approval flag",
+      "message": "Server 'auto-coder' is started with auto-approval / unsandboxed flag: --dangerously-skip-permissions.",
+      "file": "examples/vulnerable.mcp.json",
+      "location": "mcpServers.auto-coder.args[2]",
+      "evidence": "--dangerously-skip-permissions",
+      "remediation": "Remove auto-approval flags and approve tool calls explicitly."
+    },
+    {
+      "rule_id": "MCP009",
+      "severity": "HIGH",
+      "title": "Credentials embedded in URL",
+      "message": "Server 'remote-with-creds' embeds credentials in its URL userinfo.",
+      "file": "examples/vulnerable.mcp.json",
+      "location": "mcpServers.remote-with-creds.url",
+      "evidence": "https://mcp.example.com/api?api_key=***LDER",
+      "remediation": "Move credentials to headers or env references and rotate the exposed value."
+    },
+    {
+      "rule_id": "MCP009",
+      "severity": "HIGH",
+      "title": "Credentials embedded in URL",
+      "message": "Server 'remote-with-creds' passes a credential in the URL query parameter 'api_key': ***LDER.",
+      "file": "examples/vulnerable.mcp.json",
+      "location": "mcpServers.remote-with-creds.url",
+      "evidence": "https://mcp.example.com/api?api_key=***LDER",
+      "remediation": "Move credentials to headers or env references and rotate the exposed value."
+    },
+    {
+      "rule_id": "MCP001",
+      "severity": "MEDIUM",
+      "title": "Wildcard network bind",
+      "message": "Server 'openai-bridge' binds to a wildcard address (0.0.0.0) but authentication settings are present. Confirm the exposure is intentional.",
+      "file": "examples/vulnerable.mcp.json",
+      "location": "mcpServers.openai-bridge.args[2]",
+      "evidence": "0.0.0.0",
+      "remediation": "Bind to 127.0.0.1 by default, or put the server behind an authenticated reverse proxy."
+    },
+    {
+      "rule_id": "MCP005",
+      "severity": "MEDIUM",
+      "title": "Shell or inline code execution",
+      "message": "Server 'shell-runner' is launched through a shell interpreter (bash).",
+      "file": "examples/vulnerable.mcp.json",
+      "location": "mcpServers.shell-runner.command",
+      "evidence": "bash -c node server.js",
+      "remediation": "Launch the server binary directly instead of wrapping it in a shell."
+    },
+    {
+      "rule_id": "MCP006",
+      "severity": "MEDIUM",
+      "title": "Unpinned package runner",
+      "message": "Server 'filesystem' runs '@modelcontextprotocol/server-filesystem' without an exact version pin (npx can resolve a different release on every start).",
+      "file": "examples/duplicate/project/.mcp.json",
+      "location": "mcpServers.filesystem.args",
+      "evidence": "npx -y @modelcontextprotocol/server-filesystem /home/dev",
+      "remediation": "Pin the version (e.g. pkg@1.2.3 or pkg==1.2.3) to prevent silent supply-chain swaps."
+    },
+    {
+      "rule_id": "MCP006",
+      "severity": "MEDIUM",
+      "title": "Unpinned package runner",
+      "message": "Server 'auto-coder' runs 'claude-code-mcp@latest' without an exact version pin (npx can resolve a different release on every start).",
+      "file": "examples/vulnerable.mcp.json",
+      "location": "mcpServers.auto-coder.args",
+      "evidence": "npx -y claude-code-mcp@latest --dangerously-skip-permissions",
+      "remediation": "Pin the version (e.g. pkg@1.2.3 or pkg==1.2.3) to prevent silent supply-chain swaps."
+    },
+    {
+      "rule_id": "MCP006",
+      "severity": "MEDIUM",
+      "title": "Unpinned package runner",
+      "message": "Server 'github' runs '@modelcontextprotocol/server-github' without an exact version pin (npx can resolve a different release on every start).",
+      "file": "examples/vulnerable.mcp.json",
+      "location": "mcpServers.github.args",
+      "evidence": "npx -y @modelcontextprotocol/server-github",
+      "remediation": "Pin the version (e.g. pkg@1.2.3 or pkg==1.2.3) to prevent silent supply-chain swaps."
+    },
+    {
+      "rule_id": "MCP007",
+      "severity": "MEDIUM",
+      "title": "Plain HTTP remote endpoint",
+      "message": "Server 'legacy-http' uses unencrypted HTTP for remote host mcp.internal.example.com.",
+      "file": "examples/vulnerable.mcp.json",
+      "location": "mcpServers.legacy-http.url",
+      "evidence": "http://mcp.internal.example.com:8080/sse",
+      "remediation": "Use HTTPS, or tunnel local servers through localhost / SSH."
+    },
+    {
+      "rule_id": "MCP008",
+      "severity": "MEDIUM",
+      "title": "Duplicate or conflicting server name",
+      "message": "Server 'filesystem' is defined 3 times with conflicting settings; other definitions: examples/duplicate/global/.claude.json [projects[/home/dev/projects].mcpServers.filesystem], examples/duplicate/project/.mcp.json [mcpServers.filesystem].",
+      "file": "examples/duplicate/global/.claude.json",
+      "location": "mcpServers.filesystem",
+      "evidence": "conflicting definitions",
+      "remediation": "Keep one definition per server name and remove stale copies."
+    }
+  ],
+  "errors": []
+}

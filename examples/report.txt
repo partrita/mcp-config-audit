@@ -1,0 +1,104 @@
+mcp-config-audit v0.1.0
+Scanned 3 config file(s), 12 server definition(s).
+  - examples/vulnerable.mcp.json (9 server(s))
+  - examples/duplicate/global/.claude.json (2 server(s))
+  - examples/duplicate/project/.mcp.json (1 server(s))
+
+[HIGH] MCP001 · Wildcard network bind
+  where: examples/vulnerable.mcp.json › mcpServers.metrics.args[2]
+  why:   Server 'metrics' binds to a wildcard address (0.0.0.0) with no authentication environment variable, header or auth flag detected.
+  value: 0.0.0.0
+  fix:   Bind to 127.0.0.1 by default, or put the server behind an authenticated reverse proxy.
+
+[HIGH] MCP002 · Hardcoded credential
+  where: examples/vulnerable.mcp.json › mcpServers.github.env.GITHUB_PERSONAL_ACCESS_TOKEN
+  why:   Plaintext credential hardcoded in 'GITHUB_PERSONAL_ACCESS_TOKEN' for server 'github': ghp_***0000 — placeholder-like literal; replace it with an env reference.
+  value: GITHUB_PERSONAL_ACCESS_TOKEN=ghp_***0000
+  fix:   Reference an environment variable (${VAR}) or a secret manager instead of a literal.
+
+[HIGH] MCP002 · Hardcoded credential
+  where: examples/vulnerable.mcp.json › mcpServers.legacy-http.headers.Authorization
+  why:   Plaintext header credential hardcoded in 'Authorization' for server 'legacy-http': Bearer ***LDER — placeholder-like literal; replace it with an env reference.
+  value: Authorization=Bearer ***LDER
+  fix:   Reference an environment variable (${VAR}) or a secret manager instead of a literal.
+
+[HIGH] MCP002 · Hardcoded credential
+  where: examples/vulnerable.mcp.json › mcpServers.openai-bridge.env.OPENAI_API_KEY
+  why:   Plaintext credential hardcoded in 'OPENAI_API_KEY' for server 'openai-bridge': sk-***0000 — placeholder-like literal; replace it with an env reference.
+  value: OPENAI_API_KEY=sk-***0000
+  fix:   Reference an environment variable (${VAR}) or a secret manager instead of a literal.
+
+[HIGH] MCP003 · Broad filesystem root access
+  where: examples/vulnerable.mcp.json › mcpServers.local-files.args[2]
+  why:   Server 'local-files' receives a filesystem root argument (/).
+  value: /
+  fix:   Scope the server to a dedicated project directory and drop root-level path arguments.
+
+[HIGH] MCP003 · Broad filesystem root access
+  where: examples/vulnerable.mcp.json › mcpServers.local-files.env.ALLOWED_DIR
+  why:   Server 'local-files' exposes a root directory through ALLOWED_DIR=/.
+  value: ALLOWED_DIR=/
+  fix:   Scope the server to a dedicated project directory and drop root-level path arguments.
+
+[HIGH] MCP004 · Dangerous auto-approval flag
+  where: examples/vulnerable.mcp.json › mcpServers.auto-coder.args[2]
+  why:   Server 'auto-coder' is started with auto-approval / unsandboxed flag: --dangerously-skip-permissions.
+  value: --dangerously-skip-permissions
+  fix:   Remove auto-approval flags and approve tool calls explicitly.
+
+[HIGH] MCP009 · Credentials embedded in URL
+  where: examples/vulnerable.mcp.json › mcpServers.remote-with-creds.url
+  why:   Server 'remote-with-creds' embeds credentials in its URL userinfo.
+  value: https://mcp.example.com/api?api_key=***LDER
+  fix:   Move credentials to headers or env references and rotate the exposed value.
+
+[HIGH] MCP009 · Credentials embedded in URL
+  where: examples/vulnerable.mcp.json › mcpServers.remote-with-creds.url
+  why:   Server 'remote-with-creds' passes a credential in the URL query parameter 'api_key': ***LDER.
+  value: https://mcp.example.com/api?api_key=***LDER
+  fix:   Move credentials to headers or env references and rotate the exposed value.
+
+[MEDIUM] MCP001 · Wildcard network bind
+  where: examples/vulnerable.mcp.json › mcpServers.openai-bridge.args[2]
+  why:   Server 'openai-bridge' binds to a wildcard address (0.0.0.0) but authentication settings are present. Confirm the exposure is intentional.
+  value: 0.0.0.0
+  fix:   Bind to 127.0.0.1 by default, or put the server behind an authenticated reverse proxy.
+
+[MEDIUM] MCP005 · Shell or inline code execution
+  where: examples/vulnerable.mcp.json › mcpServers.shell-runner.command
+  why:   Server 'shell-runner' is launched through a shell interpreter (bash).
+  value: bash -c node server.js
+  fix:   Launch the server binary directly instead of wrapping it in a shell.
+
+[MEDIUM] MCP006 · Unpinned package runner
+  where: examples/duplicate/project/.mcp.json › mcpServers.filesystem.args
+  why:   Server 'filesystem' runs '@modelcontextprotocol/server-filesystem' without an exact version pin (npx can resolve a different release on every start).
+  value: npx -y @modelcontextprotocol/server-filesystem /home/dev
+  fix:   Pin the version (e.g. pkg@1.2.3 or pkg==1.2.3) to prevent silent supply-chain swaps.
+
+[MEDIUM] MCP006 · Unpinned package runner
+  where: examples/vulnerable.mcp.json › mcpServers.auto-coder.args
+  why:   Server 'auto-coder' runs 'claude-code-mcp@latest' without an exact version pin (npx can resolve a different release on every start).
+  value: npx -y claude-code-mcp@latest --dangerously-skip-permissions
+  fix:   Pin the version (e.g. pkg@1.2.3 or pkg==1.2.3) to prevent silent supply-chain swaps.
+
+[MEDIUM] MCP006 · Unpinned package runner
+  where: examples/vulnerable.mcp.json › mcpServers.github.args
+  why:   Server 'github' runs '@modelcontextprotocol/server-github' without an exact version pin (npx can resolve a different release on every start).
+  value: npx -y @modelcontextprotocol/server-github
+  fix:   Pin the version (e.g. pkg@1.2.3 or pkg==1.2.3) to prevent silent supply-chain swaps.
+
+[MEDIUM] MCP007 · Plain HTTP remote endpoint
+  where: examples/vulnerable.mcp.json › mcpServers.legacy-http.url
+  why:   Server 'legacy-http' uses unencrypted HTTP for remote host mcp.internal.example.com.
+  value: http://mcp.internal.example.com:8080/sse
+  fix:   Use HTTPS, or tunnel local servers through localhost / SSH.
+
+[MEDIUM] MCP008 · Duplicate or conflicting server name
+  where: examples/duplicate/global/.claude.json › mcpServers.filesystem
+  why:   Server 'filesystem' is defined 3 times with conflicting settings; other definitions: examples/duplicate/global/.claude.json [projects[/home/dev/projects].mcpServers.filesystem], examples/duplicate/project/.mcp.json [mcpServers.filesystem].
+  value: conflicting definitions
+  fix:   Keep one definition per server name and remove stale copies.
+
+Summary: 9 HIGH · 7 MEDIUM · 0 LOW (16 finding(s))
+Result: FAIL (--fail-on HIGH)
