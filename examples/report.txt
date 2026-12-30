@@ -1,4 +1,4 @@
-mcp-config-audit v0.1.0
+mcp-config-audit v0.2.0
 Scanned 3 config file(s), 12 server definition(s).
   - examples/vulnerable.mcp.json (9 server(s))
   - examples/duplicate/global/.claude.json (2 server(s))

@@ -1,6 +1,6 @@
 {
   "tool": "mcp-config-audit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "summary": {
     "files_scanned": 3,
     "servers": 12,

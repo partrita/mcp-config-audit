@@ -1,4 +1,4 @@
-mcp-config-audit v0.1.0
+mcp-config-audit v0.2.0
 Scanned 1 config file(s), 4 server definition(s).
   - examples/clean.mcp.json (4 server(s))
 
